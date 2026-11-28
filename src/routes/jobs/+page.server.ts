@@ -11,6 +11,8 @@ import {
 	markAllSeen
 } from '#lib/server/db.ts';
 import { listInterests } from '#lib/server/interests.ts';
+import { recentRuns } from '#lib/server/runs.ts';
+import { runHealth } from '#lib/runs.ts';
 import { appliedDates, parseJobKey, type Result } from '#lib/server/kits.ts';
 import { clearMark, jobMarks, markJob, NOTE_MAX } from '#lib/server/marks.ts';
 import { capMicros } from '#lib/server/drafts.ts';
@@ -71,7 +73,8 @@ export const load: PageServerLoad = async ({ url }) => {
 		passed,
 		scores,
 		withText,
-		profile
+		profile,
+		runs
 	] = await Promise.all([
 		listOpenPostings(db, filter, LIST_LIMIT, order),
 		countOpenPostings(db, filter),
@@ -83,8 +86,11 @@ export const load: PageServerLoad = async ({ url }) => {
 		countOpenPostings(db, { ...NO_FILTER, show: 'passed' }),
 		latestScores(db),
 		jobsWithText(db),
-		scoringProfile(db)
+		scoringProfile(db),
+		recentRuns(db, 1)
 	]);
+	// Is the daily check working? (design note 0011)
+	const health = runHealth(runs, new Date(now));
 	const fitContext = {
 		promptVersion: PROMPT_VERSION,
 		profileVersion: profileVersion(profile),
@@ -106,6 +112,7 @@ export const load: PageServerLoad = async ({ url }) => {
 		}),
 		/** Real counts: the list stops at LIST_LIMIT, the page says so. */
 		counts: { matching, all: allOpen ?? matching, new: newOpen, limit: LIST_LIMIT, passed },
+		dailyCheck: health.kind === 'fine' ? null : { alarm: health.alarm, words: health.words },
 		noteMax: NOTE_MAX,
 		staleNote: STALE_NOTE,
 		filter: {

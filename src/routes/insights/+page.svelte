@@ -221,6 +221,54 @@
 	</p>
 </section>
 
+<section aria-labelledby="daily-checks">
+	<h2 id="daily-checks">Daily checks</h2>
+	<p>
+		Each morning at 5:23 (Chicago, winter time; 6:23 in summer) Job Ranger checks every job board,
+		then scores the new jobs if scoring is set up.
+	</p>
+	{#if data.dailyChecks.health?.alarm}
+		<p><strong>Problem:</strong> {data.dailyChecks.health.words}</p>
+	{:else if data.dailyChecks.health}
+		<p>{data.dailyChecks.health.words}</p>
+	{:else}
+		<p>The latest check finished without a problem.</p>
+	{/if}
+	{#if data.dailyChecks.rows.length > 0}
+		<p class="label wide" id="checks-label">
+			{data.dailyChecks.rows.length === 1
+				? 'The one check so far'
+				: `The last ${String(data.dailyChecks.rows.length)} checks, newest first`}
+		</p>
+		<!-- A wide table scrolls on a phone; keyboard users must be able to focus it to scroll (WCAG 2.1.1). -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<div class="scroll" role="region" aria-labelledby="checks-label" tabindex="0">
+			<table>
+				<thead>
+					<tr>
+						<th scope="col">Started</th>
+						<th scope="col">Boards read</th>
+						<th scope="col">Jobs</th>
+						<th scope="col">Scoring</th>
+						<th scope="col">How it ended</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.dailyChecks.rows as row (row.id)}
+						<tr>
+							<th scope="row">{row.when}</th>
+							<td class="short">{row.boards}</td>
+							<td class="short">{row.jobs}</td>
+							<td>{row.scoring}</td>
+							<td>{row.outcome}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	{/if}
+</section>
+
 <style>
 	.found {
 		font-size: 1.25rem;
@@ -247,6 +295,51 @@
 		background: var(--surface);
 		border: 1px solid var(--rule);
 		border-radius: 8px;
+	}
+
+	/* Daily checks: a wide table scrolls on a phone, with its label above it. */
+	.scroll {
+		overflow-x: auto;
+		margin: 0.5rem 0 1rem;
+	}
+
+	.label {
+		font-weight: 600;
+		margin-bottom: 0;
+	}
+
+	@media (max-width: 40rem) {
+		.label.wide::after {
+			content: ' Scroll sideways to see every column.';
+			font-weight: 400;
+			color: var(--muted);
+		}
+
+		/* On a phone, room for Scoring and How it ended; the table scrolls sideways. */
+		.scroll table {
+			min-width: 48rem;
+		}
+	}
+
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		/* Wide enough that words aren't squeezed a few to a line: on a phone it scrolls instead. */
+		min-width: 38rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	th,
+	td {
+		text-align: left;
+		vertical-align: top;
+		padding: 0.375rem 0.5rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	tbody th,
+	.short {
+		white-space: nowrap;
 	}
 
 	.ranges {

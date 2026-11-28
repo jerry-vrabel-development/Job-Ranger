@@ -29,6 +29,43 @@ it breaks.
   public demo with made-up data is on the list; real sign-ups are not.
 - **Dates.** The list has an order, not deadlines.
 
+## Order of work (revised 2026-11-28)
+
+Job Ranger exists because applying for jobs is painful and costly for the
+person applying. So the next goal is to apply through it myself, start to
+finish, and let each application show what to fix. Each application is a
+test run; each bit of friction is a bug report.
+
+1. **The first real application through Job Ranger.** Mostly switches to
+   flip, not features to build:
+   - **Scoring switched on (item 10):** `ANTHROPIC_API_KEY` set on both
+     Workers, job-ranger-daily for the daily scoring and job-ranger for
+     Score now and drafting. The caps stay: $0.10 a day for scoring, $1 a
+     day for drafting.
+   - **The Fact bank and "What you're looking for" filled in.** Drafts can
+     only use confirmed facts.
+   - **40–50 jobs saved or passed,** which are the labels for **0008 step 8
+     (item 3)**: the first published eval run, at most $1. The main
+     portfolio claim, a shipped feature that calls a model and measures it,
+     isn't true until this run is published.
+   - **One real application:** found, scored, drafted with the apply kit,
+     edited by me, submitted by me, and tracked. Never auto-applied.
+   - **A friction log after each application,** kept by hand and private
+     (outside the repo, or in the gitignored `evals/private/`): minutes
+     spent, where I got stuck, where I started from a blank page, what I
+     didn't trust. Job Ranger already records the cost of each one.
+2. **The public demo (item 15),** much earlier than first planned. The live
+   app is behind Access, so someone outside sees only the README. Its own
+   design note first.
+3. **Everything else on the list below.** Infrastructure only when something
+   is broken. After about five applications, the friction log becomes the
+   roadmap: its findings become PRs, ranked by what they cost per
+   application.
+
+Already built before this order was set, and on dev: Cloudflare adapter 9
+(#108) and the run alerts (0011: #110, #111). When they're released is
+open question 4.
+
 ## The list
 
 Each item becomes one or more PRs. Big items get their own design note
@@ -55,7 +92,8 @@ before code. Status words: **Built**, **Next**, **Planned**, **Later**.
      yet.
    - Done when: installed on my Android phone from Chrome, it opens full screen,
      signs in, and shows the Jobs page.
-3. **0008 step 8: the first published eval run.** _Next, needs me._ 40–50
+3. **0008 step 8: the first published eval run.** _Next, needs me;_ part of
+   the first real application (see Order of work). 40–50
    saved or passed jobs, `npm run eval:labels`, then `npm run eval:score`
    for Haiku and Sonnet; both runs committed and shown on `/evals`. The
    results decide the default model, or whether keyword matching ships and
@@ -76,9 +114,10 @@ before code. Status words: **Built**, **Next**, **Planned**, **Later**.
 
 ### Ready to rely on
 
-10. **Scoring switched on.** The key set as a Worker secret, the daily cap
-    decided, and the Jobs page ranking real jobs. A v1.0 doesn't ship its
-    main feature switched off.
+10. **Scoring switched on.** The key set as a secret on both Workers, the
+    caps kept ($0.10 a day scoring, $1 drafting), and the Jobs page ranking
+    real jobs. A v1.0 doesn't ship its main feature switched off. _Next,
+    needs me;_ the first step of the first real application.
 11. **It says when it breaks.** A failed daily fetch two days running, or
     scoring that hits errors, shows on the home page, not just in the logs
     and on the Companies page. _Built:_ design note
@@ -95,7 +134,7 @@ before code. Status words: **Built**, **Next**, **Planned**, **Later**.
 
 ### For the portfolio
 
-15. **A public demo.** A copy with made-up companies and jobs, and no model
+15. **A public demo.** _Next after the first real application._ A copy with made-up companies and jobs, and no model
     calls (or a tiny cap), so someone outside can use it. Its own design
     note: what's fake, how it's kept apart from my data, what it costs.
 16. **Growth limits.** A retention rule for closed postings and their text
@@ -115,13 +154,21 @@ before code. Status words: **Built**, **Next**, **Planned**, **Later**.
 
 ## How it's tracked
 
-The list lives here. A board in Claude and a GitHub Projects board mirror
-it for day-to-day use, and the Job Ranger handoff note carries the current
-state. When an item ships, it's marked here in the PR that ships it.
+The list lives here, and it's the one source of truth. A GitHub Projects
+board mirrors it for day-to-day use, and the Job Ranger handoff note
+carries the current state. The board in Claude and the per-item Quest Log
+quests are optional. When an item ships, it's marked here in the PR that
+ships it.
 
 ## Open questions (Jerry)
 
-1. Is the v0.4.0 cut right: the fix, the phone app, step 8, the daily fetch
-   in its own Worker?
-2. Scoring on in production: when, and is $0.10 a day the right cap?
-3. The public demo: worth a release of its own before v1.0, or after?
+1. ~~Is the v0.4.0 cut right?~~ Replaced by the Order of work (2026-11-28).
+2. ~~Scoring on in production: when, and is $0.10 a day the right cap?~~ Now,
+   as the first step of the first real application; $0.10 a day for
+   scoring, $1 for drafting.
+3. ~~The public demo: before v1.0, or after?~~ Before: right after the
+   first real application.
+4. Adapter 9 and the run alerts are already on dev. Release them once the
+   daily Worker's first scheduled run is confirmed (they're built and
+   tested, and nothing in the first real application needs new code), or
+   hold them back by reverting them from dev?

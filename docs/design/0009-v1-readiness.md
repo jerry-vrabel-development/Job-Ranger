@@ -81,8 +81,9 @@ before code. Status words: **Built**, **Next**, **Planned**, **Later**.
     main feature switched off.
 11. **It says when it breaks.** A failed daily fetch two days running, or
     scoring that hits errors, shows on the home page, not just in the logs
-    and on the Companies page. _Next:_ design note
-    [0011](0011-run-alerts.md).
+    and on the Companies page. _Built:_ design note
+    [0011](0011-run-alerts.md). A missed, unfinished or failed daily run
+    shows on Jobs in words; the last 14 runs are on Insights.
 12. **Backups I've restored from.** A runbook for D1's point-in-time
     restore, one real restore drill, and an export of my tracker, facts and
     answers, so my data is never stuck in the app.

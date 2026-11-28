@@ -291,6 +291,53 @@ test.describe('Insights: the map of open jobs by state', () => {
 	});
 });
 
+// From e2e/seed.sql: three daily runs, relative to now. Two days ago clean with scoring off,
+// yesterday unfinished, an hour ago scoring hit a refused key.
+test.describe('Insights: Daily checks', () => {
+	test('lists the recent checks as a table, newest first, each said in words', async ({ page }) => {
+		await page.goto('/insights');
+		const section = page.getByRole('region', { name: 'Daily checks' });
+		await expect(
+			section.getByText(/^Problem: The daily check on .+ ran into a problem\./)
+		).toBeVisible();
+		const table = section.getByRole('region', { name: 'The last 3 checks, newest first' });
+		const rows = table.getByRole('row');
+		await expect(rows).toHaveCount(4);
+		await expect(rows.nth(1).getByRole('cell')).toHaveText([
+			'4 of 4',
+			'1 new, 0 closed',
+			'0 scored, 0 unscored, $0.00, 2 waiting; stopped on an error',
+			'Scoring failed. The API key was refused (401).'
+		]);
+		await expect(rows.nth(2).getByRole('cell')).toHaveText([
+			'3 of 4',
+			'0 new, 0 closed',
+			'Not reached',
+			'Didn’t finish'
+		]);
+		await expect(rows.nth(3).getByRole('cell')).toHaveText([
+			'4 of 4',
+			'3 new, 1 closed',
+			'Not set up',
+			'Finished'
+		]);
+	});
+});
+
+// Each theme loads the page in that theme from the start, as a phone set to it does (see
+// company.spec.ts): switching an open page's theme left WebKit with stale inherited colors.
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`Insights: Daily checks in ${colorScheme} mode`, () => {
+		test.use({ colorScheme, reducedMotion: 'reduce' });
+
+		test('passes the accessibility checks', async ({ page }) => {
+			await page.goto('/insights#daily-checks');
+			await page.waitForLoadState('networkidle');
+			expect(await violations(page)).toEqual([]);
+		});
+	});
+}
+
 test.describe('Insights: motion', () => {
 	const firstBar = (page: Page) =>
 		page
@@ -414,17 +461,21 @@ test.describe('Insights: Signals and costs', () => {
 		// Two seeded scores, at no cost.
 		await expect(signals.getByText('2 scores so far.')).toBeVisible();
 	});
-
-	test('passes the accessibility checks in light and dark, with every list open', async ({
-		page
-	}) => {
-		for (const colorScheme of ['light', 'dark'] as const) {
-			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-			await page.goto('/insights');
-			for (const summary of await page.locator('details.flagged summary').all()) {
-				await summary.click();
-			}
-			expect(await violations(page)).toEqual([]);
-		}
-	});
 });
+
+// Loaded in each theme from the start, like Daily checks above.
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`Insights: Signals and costs in ${colorScheme} mode`, () => {
+		test.use({ colorScheme, reducedMotion: 'reduce' });
+
+		test('passes the accessibility checks, with every list open', async ({ page }) => {
+			await page.goto('/insights');
+			await page.waitForLoadState('networkidle');
+			const summaries = await page.locator('details.flagged summary').all();
+			// The seed has flagged jobs; with none, "every list open" would test nothing.
+			expect(summaries.length).toBeGreaterThan(0);
+			for (const summary of summaries) await summary.click();
+			expect(await violations(page)).toEqual([]);
+		});
+	});
+}

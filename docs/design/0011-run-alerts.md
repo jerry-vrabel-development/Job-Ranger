@@ -1,6 +1,6 @@
 # 0011 — Knowing when the daily run breaks
 
-- **Status:** Proposed
+- **Status:** Built
 - **Date:** 2026-11-28
 - **Author:** Jerry Vrabel
 
@@ -122,33 +122,41 @@ Rows older than 90 days are deleted by the run itself.
 
 ### 3. Deciding what's wrong (`src/lib/runs.ts`, pure)
 
-`runHealth(runs, now)` returns one of these, with words for each:
+`runHealth(runs, now)` returns one of these, with words for each. It goes by
+the newest run only, in this order:
 
 - **Fine:** the newest run finished within 26 hours with no `problem`.
   Nothing is shown.
 - **Not yet:** no runs at all (just after the first deploy). "No daily
   check has run yet. The first is at {time}." ({time} is 11:23 UTC in
   Chicago time: 5:23 a.m. in winter, 6:23 a.m. in summer.) Information, not an alarm.
-- **Missed:** the newest finished run is more than 26 hours old. "The daily
-  check hasn't run since {date}." (26 hours: one day plus room for a late
-  start, so a normal day never trips it.)
+- **Missed:** the newest run started more than 26 hours ago, finished or
+  not. "The daily check hasn't run since {date}, so jobs haven't been
+  checked since then." (26 hours: one day plus room for a late start, so a
+  normal day never trips it.) Built as "started" rather than "finished": a
+  run that started recently and failed is more usefully reported as
+  didn't finish or problem, below.
 - **Didn't finish:** the newest run started more than 20 minutes ago and has
   no `finished_at`. "The daily check on {date} started but didn't finish."
+  Under 20 minutes it's still running, and nothing is shown.
 - **Problem:** the newest run finished with a `problem`. "The daily check on
-  {date} ran into a problem: {problem}"
+  {date} ran into a problem. {problem}"
 
 Times are shown in Chicago time, written out, never as color or an icon
 alone.
 
 ### 4. On the page
 
-- **Jobs:** when health isn't Fine, a notice above the list, worded like the
-  existing "boards couldn't be read" notice, with what to do next ("Check
-  job-ranger-daily's logs in Cloudflare.") and a link to the history.
-- **Insights → "Daily checks":** the last 14 runs in a table: date, boards
-  read (ok of total), new and closed jobs, scoring (scored, unscored, spent,
-  why it stopped), and any problem. A table, so a screen reader reads it row
-  by row; no chart.
+- **Jobs:** when health isn't Fine, a notice under the counts and "Last
+  checked", starting "Problem:" (not for Not yet), with where to look ("Its
+  log is under job-ranger-daily in Cloudflare; recent checks are under
+  'Daily checks' on Insights.").
+- **Insights → "Daily checks":** the same words, then the last 14 runs in a
+  table: when it started, boards read (ok of total), new and closed jobs,
+  scoring (scored, unscored, spent, what's waiting, why it stopped), and how
+  it ended (finished, running, didn't finish, or the problem). A table, so a
+  screen reader reads it row by row; no chart. It scrolls sideways on a
+  phone, with its label above.
 
 ### 5. Tests
 
@@ -164,15 +172,18 @@ alone.
 ## Build order
 
 1. **This note.**
-2. **The record:** migration 0022, writing it from `scheduled.ts`, the read
+2. ~~**The record:**~~ _Built_ (#110). Migration 0022, writing it from `scheduled.ts`, the read
    for the app. Deployed on its own, so a few days of real runs exist before
    anything reads them.
-3. **What's wrong, and showing it:** `runHealth`, the Jobs notice and the
-   Insights table.
+3. ~~**What's wrong, and showing it:**~~ _Built._ `runHealth` and `runRow`
+   (`src/lib/runs.ts`), the Jobs notice and the Insights table.
 
 Steps 2 and 3 can ship in one release if both are ready.
 
 ## Open questions (Jerry)
+
+Built with the defaults (one failure, 26 hours, Jobs only); any of them is
+a one-line change.
 
 - 0009 said "two days running". This note shows the first failed or missed
   run, since one missed day already means a day of jobs not checked. Is one

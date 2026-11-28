@@ -1,4 +1,6 @@
 import { error } from '@sveltejs/kit';
+import { runHealth, runRow } from '#lib/runs.ts';
+import { recentRuns } from '#lib/server/runs.ts';
 import { env } from 'cloudflare:workers';
 import {
 	costTiles,
@@ -66,13 +68,16 @@ function database(): D1Database {
 /** Counts this far back, so a 30-day trend can start from the last count before its window. */
 const LOOKBACK_DAYS = 60;
 
+/** The newest daily runs shown in Daily checks (design note 0011). */
+const DAILY_CHECKS_SHOWN = 14;
+
 export const load: PageServerLoad = async ({ url }) => {
 	const db = database();
 	const now = new Date().toISOString();
 	const today = now.slice(0, 10);
 	const range = parseRange(url.searchParams.get('range'));
 	const days = windowDays(today, range);
-	const [counts, apps, companies, market, open, checked, spent, applied, scoringSpent] =
+	const [counts, apps, companies, market, open, checked, spent, applied, scoringSpent, runs] =
 		await Promise.all([
 			searchCounts(db),
 			listApplications(db),
@@ -82,7 +87,8 @@ export const load: PageServerLoad = async ({ url }) => {
 			checkedJobs(db),
 			spendingTotals(db, today),
 			appliedDraftingCost(db),
-			scoringTotals(db, today)
+			scoringTotals(db, today),
+			recentRuns(db, DAILY_CHECKS_SHOWN)
 		]);
 	const signals = signalCounts(open, checked, now);
 	const byState = stateCounts(open);
@@ -116,7 +122,12 @@ export const load: PageServerLoad = async ({ url }) => {
 			points: points(c.counts, days)
 		}))
 	);
+	const health = runHealth(runs, new Date(now));
 	return {
+		dailyChecks: {
+			health: health.kind === 'fine' ? null : { alarm: health.alarm, words: health.words },
+			rows: runs.map((run) => runRow(run, new Date(now)))
+		},
 		found: foundLine(counts),
 		steps: funnelSteps(counts),
 		summary: funnelSummary(counts),

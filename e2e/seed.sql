@@ -1,5 +1,6 @@
 -- Browser-test data for the local D1 (npm run e2e:seed). Safe to run again:
 -- it starts from empty. Real-sized: long text, many jobs, every kind of card.
+DELETE FROM runs;
 DELETE FROM job_scores;
 DELETE FROM posting_texts;
 DELETE FROM preferences;
@@ -192,3 +193,17 @@ INSERT INTO job_scores (source, board, posting_id, prompt_version, profile_versi
 		'claude-haiku-5-5', 1, 2, 'Firmware in C is far from your web work.',
 		'[{"direction":"against","text":"It needs ten years of embedded work.","cites":[{"quote":"Ten years of embedded work required"}],"sources":["Posting: “Ten years of embedded work required”"]}]',
 		3000, 300, 0, 'seed', 900, '2026-11-26T11:31:00.000Z');
+
+-- Daily runs (design note 0011), dated relative to now: a clean run two days
+-- ago, one yesterday that never finished, and an hour ago one whose scoring
+-- hit a refused key. So Jobs shows the problem, and Insights all three.
+INSERT INTO runs (scheduled_at, started_at, finished_at, boards, boards_ok, boards_failed, added,
+	closed, deferred, scoring, scored, unscored, waiting, spent_micros, stopped, problem) VALUES
+	(strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 days'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 days'),
+		strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-2 days', '+8 minutes'), 4, 4, 0, 3, 1, 0, 'off', NULL, NULL,
+		NULL, NULL, NULL, NULL),
+	(strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 days'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 days'),
+		NULL, 4, 3, 1, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL),
+	(strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hours'), strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hours'),
+		strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-1 hours', '+5 minutes'), 4, 4, 0, 1, 0, 0, 'ran', 0, 0, 2,
+		0, 'error', 'Scoring failed. The API key was refused (401).');

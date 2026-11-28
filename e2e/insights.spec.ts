@@ -322,15 +322,21 @@ test.describe('Insights: Daily checks', () => {
 			'Finished'
 		]);
 	});
-
-	test('passes the accessibility checks in light and dark', async ({ page }) => {
-		for (const colorScheme of ['light', 'dark'] as const) {
-			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-			await page.goto('/insights#daily-checks');
-			expect(await violations(page)).toEqual([]);
-		}
-	});
 });
+
+// Each theme loads the page in that theme from the start, as a phone set to it does (see
+// company.spec.ts): switching an open page's theme left WebKit with stale inherited colors.
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`Insights: Daily checks in ${colorScheme} mode`, () => {
+		test.use({ colorScheme, reducedMotion: 'reduce' });
+
+		test('passes the accessibility checks', async ({ page }) => {
+			await page.goto('/insights#daily-checks');
+			await page.waitForLoadState('networkidle');
+			expect(await violations(page)).toEqual([]);
+		});
+	});
+}
 
 test.describe('Insights: motion', () => {
 	const firstBar = (page: Page) =>
@@ -455,17 +461,21 @@ test.describe('Insights: Signals and costs', () => {
 		// Two seeded scores, at no cost.
 		await expect(signals.getByText('2 scores so far.')).toBeVisible();
 	});
-
-	test('passes the accessibility checks in light and dark, with every list open', async ({
-		page
-	}) => {
-		for (const colorScheme of ['light', 'dark'] as const) {
-			await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-			await page.goto('/insights');
-			for (const summary of await page.locator('details.flagged summary').all()) {
-				await summary.click();
-			}
-			expect(await violations(page)).toEqual([]);
-		}
-	});
 });
+
+// Loaded in each theme from the start, like Daily checks above.
+for (const colorScheme of ['light', 'dark'] as const) {
+	test.describe(`Insights: Signals and costs in ${colorScheme} mode`, () => {
+		test.use({ colorScheme, reducedMotion: 'reduce' });
+
+		test('passes the accessibility checks, with every list open', async ({ page }) => {
+			await page.goto('/insights');
+			await page.waitForLoadState('networkidle');
+			const summaries = await page.locator('details.flagged summary').all();
+			// The seed has flagged jobs; with none, "every list open" would test nothing.
+			expect(summaries.length).toBeGreaterThan(0);
+			for (const summary of summaries) await summary.click();
+			expect(await violations(page)).toEqual([]);
+		});
+	});
+}

@@ -82,6 +82,18 @@
 		Last checked: {checkedLabel(lastCheck)}.
 	</p>
 
+	{#if data.dailyCheck}
+		<p class="note">
+			{#if data.dailyCheck.alarm}
+				<strong>Problem:</strong>
+				{data.dailyCheck.words} Its log is under job-ranger-daily in Cloudflare; recent checks are under
+				“Daily checks” on <a href={resolve('/insights')}>Insights</a>.
+			{:else}
+				{data.dailyCheck.words}
+			{/if}
+		</p>
+	{/if}
+
 	<form method="GET" class="filters" data-sveltekit-keepfocus data-sveltekit-noscroll>
 		<div class="field wide">
 			<label for="q">Search</label>

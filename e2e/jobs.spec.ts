@@ -127,6 +127,19 @@ test.describe('the jobs page', () => {
 		).toBeVisible();
 	});
 
+	test('says when the daily check ran into a problem, in words, and where to look', async ({
+		page
+	}) => {
+		// From e2e/seed.sql: the newest run, an hour ago, hit a refused key.
+		const notice = page.getByText(/^Problem: The daily check on .+ ran into a problem\./);
+		await expect(notice).toContainText('Scoring failed. The API key was refused (401).');
+		await expect(notice).toContainText('Its log is under job-ranger-daily in Cloudflare');
+		await expect(notice.getByRole('link', { name: 'Insights' })).toHaveAttribute(
+			'href',
+			'/insights'
+		);
+	});
+
 	test('marks the page it is on in the main navigation', async ({ page }) => {
 		const nav = page.getByRole('navigation', { name: 'Main' });
 		await expect(nav.getByRole('link', { name: 'Jobs' })).toHaveAttribute('aria-current', 'page');

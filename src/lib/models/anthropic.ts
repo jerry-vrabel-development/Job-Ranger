@@ -68,6 +68,30 @@ const MESSAGES: Readonly<Record<ErrorKind, string>> = {
 	other: 'The API answered with an error'
 };
 
+/** The longest API explanation passed on, in characters; anything longer is cut. */
+const API_MESSAGE_MAX = 300;
+
+/**
+ * What the API said went wrong (`error.message`), tidied into one sentence, or
+ * null when it said nothing usable. It's shown to the person so they know what
+ * to fix (a 400 can mean "no credits left", which "error 400" alone hides), and
+ * the daily run stores it in its record. The key is never in it, but a 400 about
+ * a bad request can quote a piece of that request, such as a field's value: a
+ * fragment of a prompt, which holds my facts or a posting. It's only ever shown
+ * to me, behind Access, and logs never carry it.
+ */
+function apiMessageOf(body: unknown): string | null {
+	const error = isObject(body) ? body['error'] : null;
+	const said = isObject(error) ? error['message'] : null;
+	if (typeof said !== 'string') return null;
+	// Counted in characters, not UTF-16 units, so a cut never splits an emoji.
+	const chars = Array.from(said.replace(/\s+/g, ' ').trim());
+	if (chars.length === 0) return null;
+	if (chars.length > API_MESSAGE_MAX) return `${chars.slice(0, API_MESSAGE_MAX - 1).join('')}…`;
+	const words = chars.join('').replace(/[\s:;,]+$/, '');
+	return /[.!?]$/.test(words) ? words : `${words}.`;
+}
+
 function tokens(value: unknown): number {
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
 }
@@ -121,18 +145,22 @@ export function anthropic(fetcher: typeof fetch, clock: () => number = Date.now)
 				status: number | null,
 				raw: unknown,
 				retryAfter: number | null = null
-			): Failed => ({
-				ok: false,
-				error: {
-					kind,
-					// What went wrong, not what was being done: the caller says that ("Couldn’t draft.").
-					message: `${MESSAGES[kind]}${status === null || kind === 'timeout' ? '' : ` (${String(status)})`}.`,
-					status,
-					retryAfterMs: retryAfter
-				},
-				latencyMs: clock() - started,
-				raw
-			});
+			): Failed => {
+				const code = status === null || kind === 'timeout' ? '' : ` (${String(status)})`;
+				const said = apiMessageOf(raw);
+				return {
+					ok: false,
+					error: {
+						kind,
+						// What went wrong, not what was being done: the caller says that ("Couldn’t draft.").
+						message: `${MESSAGES[kind]}${code}${said === null ? '.' : `: ${said}`}`,
+						status,
+						retryAfterMs: retryAfter
+					},
+					latencyMs: clock() - started,
+					raw
+				};
+			};
 			let response: Response;
 			try {
 				response = await fetcher(API_URL, {

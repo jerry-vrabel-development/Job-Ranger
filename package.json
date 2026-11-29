@@ -38,7 +38,7 @@
 		"deploy": "npm run build && wrangler d1 migrations apply DB --remote -c wrangler.jsonc && wrangler deploy && wrangler deploy -c cron/wrangler.jsonc"
 	},
 	"devDependencies": {
-		"@axe-core/playwright": "^4.11.1",
+		"@axe-core/playwright": "^4.14.1",
 		"@cloudflare/vitest-plugin": "^1.9.0",
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "1.65.0",

@@ -27,10 +27,10 @@ INSERT INTO interests (id, name, note, keywords) VALUES
 INSERT INTO board_interests (source, board, interest_id) VALUES ('greenhouse', 'civic', 2);
 
 INSERT INTO boards (source, token, company, last_fetched_at, last_fetch_ok, last_fetch_note) VALUES
-	('ashby', 'example', 'Example Co', '2026-11-17T11:23:00.000Z', 1, '44 open, 3 new, 1 closed.'),
-	('ashby', 'quiet', 'Quiet Co', '2026-11-17T11:23:00.000Z', 0, 'Board not found (404)'),
-	('greenhouse', 'civic', 'Civic Co', '2026-11-17T11:23:00.000Z', 1, '1 open, 1 new, 0 closed.'),
-	('lever', 'flight', 'Flight Co', '2026-11-17T11:23:00.000Z', 1, '1 open, 1 new, 0 closed.');
+	('ashby', 'example', 'Example Co', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', 1, '44 open, 3 new, 1 closed.'),
+	('ashby', 'quiet', 'Quiet Co', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', 0, 'Board not found (404)'),
+	('greenhouse', 'civic', 'Civic Co', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', 1, '1 open, 1 new, 0 closed.'),
+	('lever', 'flight', 'Flight Co', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', 1, '1 open, 1 new, 0 closed.');
 
 -- Daily open-job counts for Trending companies (design note 0007), 40 days back from today so
 -- the trends hold whenever the tests run. Over 7 days: Example Co grows (63 → 70), Civic Co is
@@ -53,9 +53,9 @@ INSERT INTO postings (source, board, id, company, title, location, workplace, em
 		'Engineering · Avionics',
 		'https://jobs.lever.co/flight/6e5c2b1a-0f3d-4f1e-9a51-1c2d3e4f5a6b/apply',
 		'https://jobs.lever.co/flight/6e5c2b1a-0f3d-4f1e-9a51-1c2d3e4f5a6b',
-		'2026-11-11T16:00:00.000Z', '$150,000 – $190,000 per year', 150000, 190000, 'USD',
-		'per-year-salary', '2026-11-11T11:23:00.000Z', '2026-11-17T11:23:00.000Z',
-		'2026-11-12T00:00:00.000Z');
+		strftime('%Y-%m-%dT', 'now', '-17 days') || '16:00:00.000Z', '$150,000 – $190,000 per year', 150000, 190000, 'USD',
+		'per-year-salary', strftime('%Y-%m-%dT', 'now', '-17 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z',
+		strftime('%Y-%m-%dT', 'now', '-16 days') || '00:00:00.000Z');
 
 -- A Greenhouse job: its board lists no pay, so the card points to the posting.
 INSERT INTO postings (source, board, id, company, title, location, workplace, department,
@@ -64,8 +64,8 @@ INSERT INTO postings (source, board, id, company, title, location, workplace, de
 		'Remote - US', 'remote', 'Engineering',
 		'https://job-boards.greenhouse.io/civic/jobs/4206440009',
 		'https://job-boards.greenhouse.io/civic/jobs/4206440009',
-		'2026-11-12T15:00:00.000Z', '2026-11-12T11:23:00.000Z', '2026-11-17T11:23:00.000Z',
-		'2026-11-13T00:00:00.000Z');
+		strftime('%Y-%m-%dT', 'now', '-16 days') || '15:00:00.000Z', strftime('%Y-%m-%dT', 'now', '-16 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z',
+		strftime('%Y-%m-%dT', 'now', '-15 days') || '00:00:00.000Z');
 
 INSERT INTO postings (source, board, id, company, title, location, workplace, employment_type,
 	department, apply_url, job_url, posted_at, pay_summary, pay_min, pay_max, pay_currency,
@@ -73,23 +73,23 @@ INSERT INTO postings (source, board, id, company, title, location, workplace, em
 	('ashby', 'example', 'newest', 'Example Co', 'Senior Software Engineer, Accessibility',
 		'Chicago, IL; Remote (US)', 'hybrid', 'Full time', 'Engineering · Platform',
 		'https://jobs.ashbyhq.com/example/newest/application', 'https://jobs.ashbyhq.com/example/newest',
-		'2026-11-16T15:00:00.000Z', '$150K - $180K', 150000, 180000, 'USD', '1 YEAR',
-		'2026-11-16T11:23:00.000Z', '2026-11-17T11:23:00.000Z', NULL, 0, NULL),
+		strftime('%Y-%m-%dT', 'now', '-12 days') || '15:00:00.000Z', '$150K - $180K', 150000, 180000, 'USD', '1 YEAR',
+		strftime('%Y-%m-%dT', 'now', '-12 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', NULL, 0, NULL),
 	-- Reposted twice, so it carries a ghost-job warning (design note 0005).
 	('ashby', 'example', 'long', 'Example Co',
 		'Principal Staff Senior Lead Software Development Engineer in Test, Accessibility and Inclusive Design Systems, Platform Reliability and Developer Experience (Contract to Hire, Remote within the United States)',
 		'Remote (US); Chicago, IL; New York, NY; San Francisco, CA; Austin, TX; Denver, CO; Seattle, WA',
 		'remote', 'Contract', NULL,
 		'https://jobs.ashbyhq.com/example/long/application', NULL,
-		'2026-11-15T15:00:00.000Z', NULL, NULL, NULL, NULL, NULL,
-		'2026-11-16T11:23:00.000Z', '2026-11-17T11:23:00.000Z', NULL, 2, NULL),
+		strftime('%Y-%m-%dT', 'now', '-13 days') || '15:00:00.000Z', NULL, NULL, NULL, NULL, NULL,
+		strftime('%Y-%m-%dT', 'now', '-12 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', NULL, 2, NULL),
 	('ashby', 'example', 'undated', 'Example Co', 'QA Engineer', 'Location not given', 'unknown', NULL,
 		NULL, 'https://jobs.ashbyhq.com/example/undated/application', NULL, NULL, NULL, NULL, NULL,
-		NULL, NULL, '2026-11-16T11:23:00.000Z', '2026-11-17T11:23:00.000Z', NULL, 0, NULL),
+		NULL, NULL, strftime('%Y-%m-%dT', 'now', '-12 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', NULL, 0, NULL),
 	('ashby', 'example', 'closed', 'Example Co', 'Closed Role', 'Remote', 'remote', NULL, NULL,
-		'https://jobs.ashbyhq.com/example/closed/application', NULL, '2026-11-14T15:00:00.000Z', NULL,
-		NULL, NULL, NULL, NULL, '2026-11-10T11:23:00.000Z', '2026-11-16T11:23:00.000Z',
-		'2026-11-17T11:23:00.000Z', 0, NULL);
+		'https://jobs.ashbyhq.com/example/closed/application', NULL, strftime('%Y-%m-%dT', 'now', '-14 days') || '15:00:00.000Z', NULL,
+		NULL, NULL, NULL, NULL, strftime('%Y-%m-%dT', 'now', '-18 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-12 days') || '11:23:00.000Z',
+		strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', 0, NULL);
 
 -- Forty more, already seen, posted over the past weeks.
 WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 40)
@@ -99,20 +99,20 @@ SELECT 'ashby', 'example', 'job-' || i, 'Example Co', 'Software Engineer ' || i,
 	'on-site', 'Full time', 'Engineering',
 	'https://jobs.ashbyhq.com/example/job-' || i || '/application',
 	'https://jobs.ashbyhq.com/example/job-' || i,
-	strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-14T15:00:00Z', '-' || i || ' days'),
+	strftime('%Y-%m-%dT%H:%M:%fZ', strftime('%Y-%m-%dT', 'now', '-14 days') || '15:00:00.000Z', '-' || i || ' days'),
 	CASE WHEN i % 3 = 0 THEN NULL ELSE '$120K - $140K' END,
-	'2026-10-01T11:23:00.000Z', '2026-11-17T11:23:00.000Z', '2026-10-02T00:00:00.000Z'
+	strftime('%Y-%m-%dT', 'now', '-58 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-11 days') || '11:23:00.000Z', strftime('%Y-%m-%dT', 'now', '-57 days') || '00:00:00.000Z'
 FROM n;
 
 -- Facts (made up): one confirmed, one pasted and waiting to be checked.
 INSERT INTO facts (id, kind, experience, organization, period, text, source, confirmed_at) VALUES
 	(1, 'accomplishment', 'professional', 'Example Co', '2019–2021',
 		'Led the checkout rebuild that cut page load time in half.', 'typed',
-		'2026-11-18T12:00:00.000Z'),
+		strftime('%Y-%m-%dT', 'now', '-10 days') || '12:00:00.000Z'),
 	(2, 'skill', 'side', 'Home lab', 'around 2015', 'Raspberry Pi and Home Assistant', 'pasted',
 		NULL),
 	(3, 'role', 'professional', 'Example Co', '2019–2021', 'Senior Developer', 'typed',
-		'2026-11-18T12:00:00.000Z');
+		strftime('%Y-%m-%dT', 'now', '-10 days') || '12:00:00.000Z');
 
 -- Answers (made up): a short one in my own words, and a longer one written together.
 INSERT INTO answers (id, question, label, text, origin, notes) VALUES
@@ -132,7 +132,7 @@ INSERT INTO drafts (source, board, posting_id, kind, paragraphs, problems, model
 	('ashby', 'example', 'newest', 'letter_full',
 		'[[{"text":"I would like to join Example Co.","facts":[]}],[{"text":"I led the checkout rebuild that cut page load time in half.","facts":[1]},{"text":"It served 40 stores.","facts":[1]}]]',
 		'[{"paragraph":1,"sentence":1,"problem":"The number 40 isn’t in the facts it cites."}]',
-		'claude-sonnet-5-5', 7000, '2026-11-20T15:00:00.000Z');
+		'claude-sonnet-5-5', 7000, strftime('%Y-%m-%dT', 'now', '-8 days') || '15:00:00.000Z');
 
 -- A made-up drafted answer for that kit's leadership question, one sentence flagged.
 INSERT INTO answer_drafts (source, board, posting_id, question, paragraphs, problems, model,
@@ -140,7 +140,7 @@ INSERT INTO answer_drafts (source, board, posting_id, question, paragraphs, prob
 	('ashby', 'example', 'newest', 'Tell us about a time you led a team.',
 		'[[{"text":"I led the checkout rebuild.","facts":[1]},{"text":"The team had 6 people.","facts":[1]}]]',
 		'[{"paragraph":0,"sentence":1,"problem":"The number 6 isn’t in the facts it cites."}]',
-		'claude-sonnet-5-5', 3000, '2026-11-20T16:00:00.000Z');
+		'claude-sonnet-5-5', 3000, strftime('%Y-%m-%dT', 'now', '-8 days') || '16:00:00.000Z');
 
 -- A kit whose made-up posting text has two scam patterns, for the scam check (design note 0005).
 INSERT INTO kits (source, board, posting_id, read_note, ai_rule, ai_decided_by, pasted, posting_text)
@@ -154,13 +154,13 @@ INSERT INTO resume_summaries (source, board, posting_id, paragraphs, problems, m
 	('ashby', 'example', 'newest',
 		'[[{"text":"Senior Developer at Example Co.","facts":[3]},{"text":"Cut page load time in half for 40 stores.","facts":[1]}]]',
 		'[{"paragraph":0,"sentence":1,"problem":"The number 40 isn’t in the facts it cites."}]',
-		'claude-sonnet-5-5', 6000, '2026-11-21T15:00:00.000Z');
+		'claude-sonnet-5-5', 6000, strftime('%Y-%m-%dT', 'now', '-7 days') || '15:00:00.000Z');
 
 -- Made-up drafting costs for that kit ($0.01 so far), and four past applications whose drafting
 -- cost $0.05 each, so the per-application average shows.
 INSERT INTO draft_costs (source, board, posting_id, kind, model, price_table, cost_micros) VALUES
-	('ashby', 'example', 'newest', 'letter_full', 'claude-sonnet-5-5', '2026-11-20', 7000),
-	('ashby', 'example', 'newest', 'answer', 'claude-sonnet-5-5', '2026-11-20', 3000);
+	('ashby', 'example', 'newest', 'letter_full', 'claude-sonnet-5-5', date('now', '-8 days'), 7000),
+	('ashby', 'example', 'newest', 'answer', 'claude-sonnet-5-5', date('now', '-8 days'), 3000);
 -- Application dates are relative to today, so the tracker's groups (design note 0006) hold
 -- whenever the tests run: waiting, follow up now, no reply, and interviewing.
 INSERT INTO applications (source, board, posting_id, company, title, applied_at, drafting_micros,
@@ -188,11 +188,11 @@ INSERT INTO job_scores (source, board, posting_id, prompt_version, profile_versi
 	('greenhouse', 'civic', '4206440009', '2026-11-26.1', 'seed', 'claude-haiku-5-5', 1, 5,
 		'Civic tech work on accessible forms, which you know well.',
 		'[{"direction":"for","text":"It is accessible forms in TypeScript.","cites":[{"quote":"accessible forms in TypeScript"}],"sources":["Posting: “accessible forms in TypeScript”"]},{"direction":"for","text":"It helps people get benefits.","cites":[{"quote":"apply for benefits"}],"sources":["Posting: “apply for benefits”"]}]',
-		3000, 300, 0, 'seed', 900, '2026-11-26T11:30:00.000Z'),
+		3000, 300, 0, 'seed', 900, strftime('%Y-%m-%dT', 'now', '-2 days') || '11:30:00.000Z'),
 	('lever', 'flight', '6e5c2b1a-0f3d-4f1e-9a51-1c2d3e4f5a6b', '2026-11-26.1', 'seed',
 		'claude-haiku-5-5', 1, 2, 'Firmware in C is far from your web work.',
 		'[{"direction":"against","text":"It needs ten years of embedded work.","cites":[{"quote":"Ten years of embedded work required"}],"sources":["Posting: “Ten years of embedded work required”"]}]',
-		3000, 300, 0, 'seed', 900, '2026-11-26T11:31:00.000Z');
+		3000, 300, 0, 'seed', 900, strftime('%Y-%m-%dT', 'now', '-2 days') || '11:31:00.000Z');
 
 -- Daily runs (design note 0011), dated relative to now: a clean run two days
 -- ago, one yesterday that never finished, and an hour ago one whose scoring

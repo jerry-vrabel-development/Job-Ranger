@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { dayLabel, daysAgo } from './seeded.ts';
 
 // A made-up draft from e2e/seed.sql, on a prepared kit. There's no API key here, so drafting
 // itself is tested with a fake API in src/lib/server/drafts.worker.test.ts.
@@ -25,7 +26,9 @@ test.describe('a cover letter draft', () => {
 
 	test('shows the letter with its problems, in words, next to the sentence', async ({ page }) => {
 		const draft = page.getByRole('article', { name: 'Full letter' });
-		await expect(draft.getByText('Drafted Nov 20, 2026 · $0.01')).toBeVisible();
+		await expect(
+			draft.getByText(`Drafted ${dayLabel(daysAgo(8, '16:00:00.000Z'))} · $0.01`)
+		).toBeVisible();
 		await expect(draft.getByText('Check before using (1):')).toBeVisible();
 		await expect(
 			draft.getByText('Paragraph 2, sentence 2: The number 40 isn’t in the facts it cites.')

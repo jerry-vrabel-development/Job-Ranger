@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { dayLabel, daysAgo } from './seeded.ts';
 
 // A made-up drafted answer from e2e/seed.sql. Saving it is in answer-draft-edit.spec.ts.
 
@@ -18,7 +19,9 @@ test.describe('a drafted answer', () => {
 		const item = page
 			.getByRole('listitem')
 			.filter({ has: page.getByRole('heading', { name: LEAD }) });
-		await expect(item.getByText('Drafted answer · Nov 20, 2026 · $0.00')).toBeVisible();
+		await expect(
+			item.getByText(`Drafted answer · ${dayLabel(daysAgo(8, '15:00:00.000Z'))} · $0.00`)
+		).toBeVisible();
 		await expect(
 			item.getByText('Paragraph 1, sentence 2: The number 6 isn’t in the facts it cites.')
 		).toBeVisible();

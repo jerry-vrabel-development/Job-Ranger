@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { dayLabel, daysAgo } from './seeded.ts';
 
 // Data comes from e2e/seed.sql: 45 open jobs (3 new; one each from Greenhouse and Lever), 1 closed, and one board
 // that couldn't be read. These tests only read, so they can run in parallel.
@@ -69,7 +70,10 @@ test.describe('the jobs page', () => {
 		await expect(first.getByText('New', { exact: true })).toBeVisible();
 		await expect(first.getByText('Chicago, IL; Remote (US) · Hybrid')).toBeVisible();
 		await expect(first.getByText('$150K - $180K')).toBeVisible();
-		await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-16T15:00:00.000Z');
+		await expect(first.locator('time')).toHaveAttribute(
+			'datetime',
+			daysAgo(12, '15:00:00.000Z').toISOString()
+		);
 
 		const undated = page.getByRole('article', { name: /QA Engineer/ });
 		await expect(undated.getByText('Pay not posted')).toBeVisible();
@@ -90,7 +94,9 @@ test.describe('the jobs page', () => {
 		const long = page.getByRole('article', { name: /^Principal Staff Senior Lead/ });
 		await expect(
 			long.getByText(
-				/^Ghost-job warning: Open \d+ days \(since Nov 15, 2026, the board’s date\), reposted twice\. Long-open or reposted jobs are sometimes never filled\. A warning, not a verdict\.$/
+				new RegExp(
+					`^Ghost-job warning: Open \\d+ days \\(since ${dayLabel(daysAgo(13, '15:00:00.000Z'))}, the board’s date\\), reposted twice\\. Long-open or reposted jobs are sometimes never filled\\. A warning, not a verdict\\.$`
+				)
 			)
 		).toBeVisible();
 		const fresh = page.getByRole('article', { name: 'Senior Software Engineer, Accessibility' });
@@ -123,7 +129,10 @@ test.describe('the jobs page', () => {
 		await expect(page.getByText('1 board couldn’t be read in the last check.')).toBeVisible();
 		await page.getByText('Job boards (4)').click();
 		await expect(
-			page.getByText(/could not be read on Nov 17, 2026\. Board not found \(404\)/)
+			page.getByText(
+				`could not be read on ${dayLabel(daysAgo(11, '11:23:00.000Z'))}. Board not found (404)`,
+				{ exact: false }
+			)
 		).toBeVisible();
 	});
 

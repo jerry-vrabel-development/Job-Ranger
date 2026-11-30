@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { dayLabel, daysAgo } from './seeded.ts';
 
 // The made-up summary draft from e2e/seed.sql, on a prepared kit. There's no API key here, so
 // drafting itself is tested with a fake API in src/lib/server/drafts.worker.test.ts. The kit
@@ -26,7 +27,9 @@ test.describe('a resume summary draft', () => {
 		await expect(page.getByRole('button', { name: /summary$/ })).toHaveCount(0);
 
 		const draft = page.getByRole('article', { name: 'Drafted summary' });
-		await expect(draft.getByText('Drafted Nov 21, 2026 · $0.01')).toBeVisible();
+		await expect(
+			draft.getByText(`Drafted ${dayLabel(daysAgo(7, '15:00:00.000Z'))} · $0.01`)
+		).toBeVisible();
 		await expect(
 			draft.getByText('Sentence 2: The number 40 isn’t in the facts it cites.')
 		).toBeVisible();

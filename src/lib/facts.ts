@@ -36,8 +36,13 @@ export const EXPERIENCE_LABELS: Readonly<Record<Experience, string>> = {
 export const TEXT_MAX = 500;
 export const ORGANIZATION_MAX = 100;
 export const PERIOD_MAX = 40;
-/** Most lines one paste may add. */
+/** Most lines one paste may add, and most facts one Confirm all may confirm. */
 export const PASTE_MAX = 200;
+
+/** The paste box starts open after a failed paste, and while the bank is empty. */
+export function pasteBoxOpen(pasteFailed: boolean, factCount: number): boolean {
+	return pasteFailed || factCount === 0;
+}
 
 /** A fact's opening words, for messages and button names. */
 export function shortText(fact: string): string {

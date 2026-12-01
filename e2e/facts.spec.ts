@@ -41,6 +41,7 @@ test.describe('the facts page', () => {
 			'Your details',
 			'What you’re looking for',
 			'Add a fact',
+			'Paste many facts',
 			'Confirmed facts'
 		]);
 		const pasted = page.getByRole('article', { name: 'Raspberry Pi and Home Assistant' });
@@ -57,6 +58,10 @@ test.describe('the facts page', () => {
 		]);
 		await expect(typed.getByText('Professional · Example Co · 2019–2021')).toBeVisible();
 		await expect(typed.getByRole('button', { name: /^Confirm/ })).toHaveCount(0);
+		// One fact to check needs no Confirm all.
+		await expect(page.getByRole('button', { name: /^Confirm all/ })).toHaveCount(0);
+		// With facts in the bank, the paste box starts closed under its own heading.
+		await expect(page.getByRole('textbox', { name: 'Facts, one per line' })).toBeHidden();
 	});
 
 	test('explains a problem next to its field, and puts focus there', async ({ page }) => {
@@ -72,7 +77,7 @@ test.describe('the facts page', () => {
 	});
 
 	test('says which pasted lines are wrong, adds nothing, and keeps the paste', async ({ page }) => {
-		await page.getByText('Paste many facts…').click();
+		await page.getByText('Paste box', { exact: true }).click();
 		const box = page.getByRole('textbox', { name: 'Facts, one per line' });
 		await box.fill('skill | side | | | Fine line\njust words');
 		await page.getByRole('button', { name: 'Add facts to check' }).click();
@@ -124,7 +129,7 @@ test.describe('the facts page', () => {
 		test(`has no WCAG 2.2 AA violations (${colorScheme})`, async ({ page }) => {
 			await page.emulateMedia({ colorScheme });
 			await page.goto('/facts');
-			await page.getByText('Paste many facts…').click();
+			await page.getByText('Paste box', { exact: true }).click();
 			for (const summary of await page.locator('article summary').all()) await summary.click();
 			expect(
 				(await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations.map(
@@ -137,7 +142,7 @@ test.describe('the facts page', () => {
 	test('reflows at 320 pixels wide, forms open', async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.goto('/facts');
-		await page.getByText('Paste many facts…').click();
+		await page.getByText('Paste box', { exact: true }).click();
 		for (const summary of await page.locator('article summary').all()) await summary.click();
 		const overflow = await page.evaluate(
 			() => document.documentElement.scrollWidth - document.documentElement.clientWidth

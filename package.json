@@ -71,7 +71,7 @@
 		"us-atlas": "^3.0.1",
 		"vite": "^8.4.0",
 		"vitest": "^5.1.1",
-		"wrangler": "^4.166.0"
+		"wrangler": "^4.169.0"
 	},
 	"overrides": {
 		"playwright-core": "$@playwright/test"

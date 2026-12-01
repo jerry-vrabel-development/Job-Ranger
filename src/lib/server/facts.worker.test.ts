@@ -4,6 +4,7 @@ import {
 	addFact,
 	addGapFact,
 	confirmFact,
+	confirmFacts,
 	listFacts,
 	pasteFacts,
 	removeFact,
@@ -114,6 +115,36 @@ describe('changing facts', () => {
 		expect(await only()).toMatchObject({ confirmed: true, retired: true });
 		expect((await restoreFact(db, id)).message).toMatch(/^Restored “/);
 		expect(await only()).toMatchObject({ retired: false });
+	});
+
+	it('confirms all the listed facts still waiting, and nothing else', async () => {
+		await pasteFacts(db, [role, svelte]);
+		const [first, second, third] = await listFacts(db);
+		if (!first || !second || !third) throw new Error('three facts expected');
+		await retireFact(db, third.id);
+		// A fact pasted after the page was shown isn't in the list, so it stays to check.
+		await pasteFacts(db, [{ ...svelte, text: 'Pasted in another tab' }]);
+		expect(await confirmFacts(db, [first.id, second.id, third.id, 999])).toEqual({
+			ok: true,
+			message: 'Confirmed 2 facts.'
+		});
+		const after = await listFacts(db);
+		expect(after.map((fact) => [fact.text, fact.confirmed, fact.retired])).toEqual([
+			[role.text, true, false],
+			[himss.text, true, false],
+			[svelte.text, false, true],
+			['Pasted in another tab', false, false]
+		]);
+	});
+
+	it('words one confirmed fact, and none, plainly', async () => {
+		const { id } = await only();
+		expect(await confirmFacts(db, [id])).toEqual({ ok: true, message: 'Confirmed 1 fact.' });
+		expect(await confirmFacts(db, [id])).toEqual({
+			ok: false,
+			message: 'Those facts were already confirmed or are no longer here.'
+		});
+		expect((await confirmFacts(db, [])).ok).toBe(false);
 	});
 
 	it('removes a fact for good', async () => {

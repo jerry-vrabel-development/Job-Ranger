@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PASTE_MAX, shortText } from '#lib/facts.ts';
-import { checkFact, parseId, parsePaste } from './facts.ts';
+import { PASTE_MAX, pasteBoxOpen, shortText } from '#lib/facts.ts';
+import { checkFact, parseId, parseIds, parsePaste } from './facts.ts';
 
 const good = {
 	kind: 'accomplishment',
@@ -130,5 +130,35 @@ describe('shortText and parseId', () => {
 		for (const bad of ['0', '-1', '1.5', '01', 'x', '', '9999999999999999', null, 3]) {
 			expect(parseId(bad)).toBeNull();
 		}
+	});
+});
+
+describe('parseIds', () => {
+	it('reads every id a Confirm all form sent', () => {
+		expect(parseIds(['3', '1', '2'])).toEqual({ ok: true, ids: [3, 1, 2] });
+	});
+
+	it('refuses a form with no ids, or with one that does not read', () => {
+		const missing = { ok: false, message: 'That form was missing which facts.' };
+		expect(parseIds([])).toEqual(missing);
+		expect(parseIds(['3', 'x'])).toEqual(missing);
+		expect(parseIds(['3', null])).toEqual(missing);
+	});
+
+	it('refuses more than one paste’s worth, rather than confirming only some', () => {
+		const ids = (count: number) => Array.from({ length: count }, (_, i) => String(i + 1));
+		expect(parseIds(ids(PASTE_MAX)).ok).toBe(true);
+		expect(parseIds(ids(PASTE_MAX + 1))).toEqual({
+			ok: false,
+			message: `Confirm up to ${String(PASTE_MAX)} facts at a time.`
+		});
+	});
+});
+
+describe('pasteBoxOpen', () => {
+	it('opens the paste box after a failed paste, and while the bank is empty', () => {
+		expect(pasteBoxOpen(false, 0)).toBe(true);
+		expect(pasteBoxOpen(true, 12)).toBe(true);
+		expect(pasteBoxOpen(false, 12)).toBe(false);
 	});
 });

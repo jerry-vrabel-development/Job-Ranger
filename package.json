@@ -39,7 +39,7 @@
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
-		"@cloudflare/vitest-plugin": "^1.9.0",
+		"@cloudflare/vitest-plugin": "^1.10.0",
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "1.65.0",
 		"@sveltejs/adapter-cloudflare": "^9.0.1",
@@ -54,8 +54,8 @@
 		"@types/topojson-specification": "^1.0.5",
 		"@vitest/coverage-istanbul": "^5.1.2",
 		"d3-geo": "^3.1.2",
-		"eslint": "^10.4.0",
-		"eslint-config-prettier": "^10.1.8",
+		"eslint": "^10.16.0",
+		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-svelte": "^3.17.0",
 		"fast-check": "^4.11.0",
 		"globals": "^17.4.0",
@@ -69,9 +69,9 @@
 		"typescript": "~6.0.2",
 		"typescript-eslint": "^8.74.0",
 		"us-atlas": "^3.0.1",
-		"vite": "^8.0.12",
+		"vite": "^8.4.0",
 		"vitest": "^5.1.1",
-		"wrangler": "^4.166.0"
+		"wrangler": "^4.169.0"
 	},
 	"overrides": {
 		"playwright-core": "$@playwright/test"

@@ -16,7 +16,7 @@ import {
 	type Experience,
 	type Kind
 } from '#lib/facts.ts';
-import { count, StoredDataError, text } from './db.ts';
+import { count, parseId, StoredDataError, text } from './db.ts';
 
 export { EXPERIENCE_LABELS, KIND_LABELS } from '#lib/facts.ts';
 
@@ -291,6 +291,48 @@ export const confirmFact = (db: D1Database, id: number) =>
 		`confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`,
 		(fact) => `Confirmed “${fact}”.`
 	);
+
+export type Ids =
+	| { readonly ok: true; readonly ids: readonly number[] }
+	| { readonly ok: false; readonly message: string };
+
+/**
+ * The fact ids a Confirm all form sent. All of them must read, and there may
+ * be no more than one paste's worth: a list is refused, never cut short.
+ */
+export function parseIds(values: readonly unknown[]): Ids {
+	if (values.length > PASTE_MAX) {
+		return { ok: false, message: `Confirm up to ${String(PASTE_MAX)} facts at a time.` };
+	}
+	const ids = values.map(parseId);
+	if (ids.length === 0 || ids.some((id) => id === null)) {
+		return { ok: false, message: 'That form was missing which facts.' };
+	}
+	return { ok: true, ids: ids.filter((id) => id !== null) };
+}
+
+/**
+ * Confirms the facts I was shown under To check, all at once. Only those ids,
+ * and only ones still waiting: a fact pasted in another tab since, or retired,
+ * stays as it is.
+ */
+export async function confirmFacts(db: D1Database, ids: readonly number[]): Promise<Result> {
+	const { results } = await db
+		.prepare(
+			`UPDATE facts SET confirmed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+			 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+			 WHERE id IN (SELECT value FROM json_each(?1))
+			 AND confirmed_at IS NULL AND retired_at IS NULL
+			 RETURNING id`
+		)
+		.bind(JSON.stringify(ids))
+		.all<Row>();
+	const count = results.length;
+	if (count === 0) {
+		return { ok: false, message: 'Those facts were already confirmed or are no longer here.' };
+	}
+	return { ok: true, message: `Confirmed ${String(count)} ${count === 1 ? 'fact' : 'facts'}.` };
+}
 
 export const retireFact = (db: D1Database, id: number) =>
 	stamp(

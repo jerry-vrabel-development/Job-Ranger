@@ -4,8 +4,10 @@ import {
 	addFact,
 	checkFact,
 	confirmFact,
+	confirmFacts,
 	listFacts,
 	parseId,
+	parseIds,
 	parsePaste,
 	pasteFacts,
 	removeFact,
@@ -128,6 +130,12 @@ export const actions: Actions = {
 			return updateFact(db, id, checked.input);
 		}),
 	confirm: ({ request }) => onFact(request, confirmFact),
+	confirmAll: async ({ request }) => {
+		const parsed = parseIds((await request.formData()).getAll('id'));
+		if (!parsed.ok) return fail(400, { result: { ok: false, message: parsed.message } });
+		const result = await confirmFacts(database(), parsed.ids);
+		return result.ok ? { result } : fail(400, { result });
+	},
 	retire: ({ request }) => onFact(request, retireFact),
 	restore: ({ request }) => onFact(request, restoreFact),
 	remove: ({ request }) => onFact(request, removeFact)

@@ -16,7 +16,7 @@ test('adds, pastes, edits, confirms, retires, restores and removes facts', async
 	await page.getByRole('button', { name: 'Add fact' }).click();
 	await expect(status).toHaveText('Added “Mentored three junior developers.”.');
 
-	await page.getByText('Paste many facts…').click();
+	await page.getByText('Paste box', { exact: true }).click();
 	await page
 		.getByRole('textbox', { name: 'Facts, one per line' })
 		.fill(
@@ -56,6 +56,43 @@ test('adds, pastes, edits, confirms, retires, restores and removes facts', async
 	await expect(
 		page.getByRole('article', { name: 'Mentored three junior developers.' })
 	).toHaveCount(0);
+});
+
+test('confirms all the facts to check at once, after reading them', async ({ page }) => {
+	await page.goto('/facts');
+	const status = page.getByRole('status');
+	await page.getByText('Paste box', { exact: true }).click();
+	await page
+		.getByRole('textbox', { name: 'Facts, one per line' })
+		.fill('skill | professional | | | Storybook\nskill | professional | | | Datadog');
+	await page.getByRole('button', { name: 'Add facts to check' }).click();
+	await expect(status).toHaveText('Added 2 facts to check.');
+	// The two just pasted, and the seed's pasted fact the first test left to check.
+	await expect(page.getByRole('heading', { name: 'To check (3)' })).toBeVisible();
+	const confirmAll = page.getByRole('button', { name: 'Confirm all 3' });
+	await expect(confirmAll).toHaveAccessibleDescription(
+		'Read them first. This confirms only the 3 facts listed here.'
+	);
+	await confirmAll.click();
+	await expect(status).toHaveText('Confirmed 3 facts.');
+	await expect(page.getByRole('region', { name: /^To check/ })).toHaveCount(0);
+	await expect(page.getByText(/ 0 to check, /)).toBeVisible();
+});
+
+test('confirms all without JavaScript', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	await page.goto('/facts');
+	await page.getByText('Paste box', { exact: true }).click();
+	await page
+		.getByRole('textbox', { name: 'Facts, one per line' })
+		.fill('skill | professional | | | Jest\nskill | professional | | | Cypress');
+	await page.getByRole('button', { name: 'Add facts to check' }).click();
+	await expect(page.getByText('Added 2 facts to check.')).toBeVisible();
+	await page.getByRole('button', { name: 'Confirm all 2' }).click();
+	await expect(page.getByText('Confirmed 2 facts.')).toBeVisible();
+	await expect(page.getByText(/ 0 to check, /)).toBeVisible();
+	await context.close();
 });
 
 test('saves your details', async ({ page }) => {

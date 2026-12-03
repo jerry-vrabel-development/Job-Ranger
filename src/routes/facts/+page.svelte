@@ -8,6 +8,8 @@
 		KIND_LABELS,
 		KINDS,
 		ORGANIZATION_MAX,
+		PASTE_MAX,
+		pasteBoxOpen,
 		PERIOD_MAX,
 		shortText,
 		TEXT_MAX
@@ -256,6 +258,22 @@
 		<ul class="facts">
 			{#each toCheck as fact (fact.id)}{@render factItem(fact, true)}{/each}
 		</ul>
+		{#if toCheck.length > PASTE_MAX}
+			<p class="hint confirm-all">
+				More than {String(PASTE_MAX)} facts are waiting, too many to confirm at once. Confirm or remove
+				some one at a time first.
+			</p>
+		{:else if toCheck.length > 1}
+			<form method="POST" action="?/confirmAll" use:enhance={afterAction} class="confirm-all">
+				{#each toCheck as fact (fact.id)}<input type="hidden" name="id" value={fact.id} />{/each}
+				<p class="hint" id="confirm-all-hint">
+					Read them first. This confirms only the {String(toCheck.length)} facts listed here.
+				</p>
+				<button type="submit" aria-describedby="confirm-all-hint">
+					Confirm all {String(toCheck.length)}
+				</button>
+			</form>
+		{/if}
 	</section>
 {/if}
 
@@ -518,9 +536,16 @@
 		</div>
 		<button type="submit">Add fact</button>
 	</form>
+</section>
 
-	<details class="paste" open={paste !== undefined}>
-		<summary>Paste many facts…</summary>
+<section aria-labelledby="paste-heading">
+	<h2 id="paste-heading">Paste many facts</h2>
+	<p class="hint">
+		Have a resume or a list? Paste it in one go, one fact per line, then confirm them under To
+		check.
+	</p>
+	<details class="paste" open={pasteBoxOpen(paste !== undefined, data.facts.length)}>
+		<summary>Paste box</summary>
 		<form method="POST" action="?/paste" use:enhance={afterAction} novalidate>
 			<label for="facts">Facts, one per line</label>
 			<p class="hint" id="facts-hint">
@@ -758,7 +783,15 @@
 	}
 
 	.paste {
-		margin-top: 1.5rem;
+		margin-top: 0.5rem;
+	}
+
+	.confirm-all {
+		margin-top: 1rem;
+	}
+
+	.confirm-all .hint {
+		margin: 0 0 0.5rem;
 	}
 
 	.paste form {
